@@ -110,7 +110,7 @@ const ensureOrdersBootstrapped = async () => {
       const { ensureSamplePDF } = require('./utils/generatePdf');
 
       for (const item of sampleOrders) {
-        const pdfMeta = ensureSamplePDF(item.orderNumber, item.title.en, item.department);
+        const pdfMeta = ensureSamplePDF(item);
         await GovernmentOrder.create({
           ...item,
           pdfUrl: pdfMeta.url,
@@ -136,8 +136,7 @@ const ensureAllOrderPDFsExist = async () => {
     for (const order of orders) {
       if (order.pdfUrl && order.pdfUrl.startsWith('/uploads/')) {
         const filename = path.basename(order.pdfUrl);
-        const title = order.title?.en || 'Official Gazette Document';
-        ensureFileOnDisk(filename, order.orderNumber, title, order.department);
+        ensureFileOnDisk(filename, order);
       }
     }
   } catch (err) {

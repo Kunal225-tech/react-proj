@@ -153,8 +153,17 @@ const OrderDetailPage = () => {
     );
   }
 
-  const currentTitle = order.title[activeLangTab] || order.title.en;
-  const currentDescription = order.description[activeLangTab] || order.description.en;
+  const hasHindi = Boolean(order.title?.hi?.trim() || order.description?.hi?.trim());
+  const hasPunjabi = Boolean(order.title?.pa?.trim() || order.description?.pa?.trim());
+  const effectiveLangTab =
+    activeLangTab === 'hi' && !hasHindi
+      ? 'en'
+      : activeLangTab === 'pa' && !hasPunjabi
+      ? 'en'
+      : activeLangTab;
+
+  const currentTitle = order.title[effectiveLangTab] || order.title.en;
+  const currentDescription = order.description[effectiveLangTab] || order.description.en;
   const formattedDate = new Date(order.publicationDate).toLocaleDateString('en-IN', {
     weekday: 'long',
     day: '2-digit',
@@ -235,38 +244,42 @@ const OrderDetailPage = () => {
         <div className="px-6 sm:px-7 pt-4 border-b border-[#DFE3E8] flex flex-wrap items-center justify-between gap-3 bg-white">
           <div className="flex items-center space-x-1">
             <span className="text-[11px] font-bold text-[#6C757D] uppercase tracking-wider mr-2">
-              Translation:
+              Language:
             </span>
             <button
               onClick={() => setActiveLangTab('en')}
               className={`px-3 py-1.5 text-xs font-bold border-b-2 transition ${
-                activeLangTab === 'en'
+                effectiveLangTab === 'en'
                   ? 'border-[#B84A00] text-[#B84A00]'
                   : 'border-transparent text-[#495057] hover:text-[#181A1B]'
               }`}
             >
               English
             </button>
-            <button
-              onClick={() => setActiveLangTab('hi')}
-              className={`px-3 py-1.5 text-xs font-bold border-b-2 transition ${
-                activeLangTab === 'hi'
-                  ? 'border-[#B84A00] text-[#B84A00]'
-                  : 'border-transparent text-[#495057] hover:text-[#181A1B]'
-              }`}
-            >
-              हिन्दी
-            </button>
-            <button
-              onClick={() => setActiveLangTab('pa')}
-              className={`px-3 py-1.5 text-xs font-bold border-b-2 transition ${
-                activeLangTab === 'pa'
-                  ? 'border-[#B84A00] text-[#B84A00]'
-                  : 'border-transparent text-[#495057] hover:text-[#181A1B]'
-              }`}
-            >
-              ਪੰਜਾਬੀ
-            </button>
+            {hasHindi && (
+              <button
+                onClick={() => setActiveLangTab('hi')}
+                className={`px-3 py-1.5 text-xs font-bold border-b-2 transition ${
+                  effectiveLangTab === 'hi'
+                    ? 'border-[#B84A00] text-[#B84A00]'
+                    : 'border-transparent text-[#495057] hover:text-[#181A1B]'
+                }`}
+              >
+                हिन्दी
+              </button>
+            )}
+            {hasPunjabi && (
+              <button
+                onClick={() => setActiveLangTab('pa')}
+                className={`px-3 py-1.5 text-xs font-bold border-b-2 transition ${
+                  effectiveLangTab === 'pa'
+                    ? 'border-[#B84A00] text-[#B84A00]'
+                    : 'border-transparent text-[#495057] hover:text-[#181A1B]'
+                }`}
+              >
+                ਪੰਜਾਬੀ
+              </button>
+            )}
           </div>
 
           {/* Dedicated AI Summary Action Button (NOT a dropdown) */}

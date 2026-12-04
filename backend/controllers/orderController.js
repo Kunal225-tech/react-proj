@@ -8,10 +8,23 @@ const { emitNewOrder, emitOrderUpdated, emitOrderDeleted } = require('../socket'
 const parseMultilingual = (field) => {
   if (typeof field === 'string') {
     try {
-      return JSON.parse(field);
+      const parsed = JSON.parse(field);
+      return {
+        en: (parsed?.en || '').trim(),
+        hi: (parsed?.hi || '').trim(),
+        pa: (parsed?.pa || '').trim(),
+      };
     } catch (e) {
-      return { en: field, hi: field, pa: field };
+      const trimmed = field.trim();
+      return { en: trimmed, hi: '', pa: '' };
     }
+  }
+  if (field && typeof field === 'object') {
+    return {
+      en: (field.en || '').trim(),
+      hi: (field.hi || '').trim(),
+      pa: (field.pa || '').trim(),
+    };
   }
   return field;
 };
@@ -297,18 +310,18 @@ const createOrder = async (req, res) => {
     const description = parseMultilingual(req.body.description);
     const { orderNumber, department, category, publicationDate, status = 'draft' } = req.body;
 
-    // Validate required fields
-    if (!title?.en || !title?.hi || !title?.pa) {
+    // Validate required fields (English only)
+    if (!title?.en) {
       return res.status(400).json({
         success: false,
-        message: 'Order title is required in all three languages: English, Hindi, and Punjabi.',
+        message: 'Order title in English is required.',
       });
     }
 
-    if (!description?.en || !description?.hi || !description?.pa) {
+    if (!description?.en) {
       return res.status(400).json({
         success: false,
-        message: 'Order description is required in all three languages: English, Hindi, and Punjabi.',
+        message: 'Order description in English is required.',
       });
     }
 

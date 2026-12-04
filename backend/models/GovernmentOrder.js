@@ -9,12 +9,12 @@ const multilingualTextSchema = new mongoose.Schema(
     },
     hi: {
       type: String,
-      required: [true, 'Hindi content is required'],
+      default: '',
       trim: true,
     },
     pa: {
       type: String,
-      required: [true, 'Punjabi content is required'],
+      default: '',
       trim: true,
     },
   },

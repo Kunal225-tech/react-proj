@@ -34,7 +34,7 @@ async function seedDatabase() {
 
     console.log('[Seed] Generating official PDF documents and populating multilingual orders...');
     for (const item of sampleOrders) {
-      const pdfMeta = ensureSamplePDF(item.orderNumber, item.title.en, item.department);
+      const pdfMeta = ensureSamplePDF(item, undefined, undefined, { force: true });
 
       await GovernmentOrder.create({
         ...item,

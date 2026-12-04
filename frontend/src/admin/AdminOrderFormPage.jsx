@@ -13,8 +13,6 @@ import {
   Upload,
   FileText,
   AlertCircle,
-  Globe,
-  Check,
 } from 'lucide-react';
 
 const DEPARTMENTS = [
@@ -45,8 +43,6 @@ const AdminOrderFormPage = () => {
   const isEditing = Boolean(id);
   const navigate = useNavigate();
   const { t } = useLanguage();
-
-  const [activeLangTab, setActiveLangTab] = useState('en');
 
   const [orderNumber, setOrderNumber] = useState('');
   const [department, setDepartment] = useState('Higher Education');
@@ -124,13 +120,13 @@ const AdminOrderFormPage = () => {
     e.preventDefault();
     setError(null);
 
-    if (!title.en.trim() || !title.hi.trim() || !title.pa.trim()) {
-      setError('Please provide the Order Title in all 3 languages (English, Hindi, Punjabi).');
+    if (!title.en?.trim()) {
+      setError('Please provide the Order Title in English.');
       return;
     }
 
-    if (!description.en.trim() || !description.hi.trim() || !description.pa.trim()) {
-      setError('Please provide the Order Description in all 3 languages (English, Hindi, Punjabi).');
+    if (!description.en?.trim()) {
+      setError('Please provide the Order Description in English.');
       return;
     }
 
@@ -149,8 +145,22 @@ const AdminOrderFormPage = () => {
       formData.append('publicationDate', publicationDate);
       formData.append('status', status);
 
-      formData.append('title', JSON.stringify(title));
-      formData.append('description', JSON.stringify(description));
+      formData.append(
+        'title',
+        JSON.stringify({
+          en: title.en.trim(),
+          hi: title.hi?.trim() || '',
+          pa: title.pa?.trim() || '',
+        })
+      );
+      formData.append(
+        'description',
+        JSON.stringify({
+          en: description.en.trim(),
+          hi: description.hi?.trim() || '',
+          pa: description.pa?.trim() || '',
+        })
+      );
 
       if (pdfFile) {
         formData.append('pdf', pdfFile);
@@ -265,77 +275,42 @@ const AdminOrderFormPage = () => {
           </div>
         </div>
 
-        {/* Multilingual Text Section */}
+        {/* Order Content (English) */}
         <div className="space-y-3.5">
-          <div className="flex items-center justify-between border-b border-[#DFE3E8] pb-2">
-            <div>
-              <h3 className="text-xs font-bold text-[#181A1B] uppercase tracking-wider">
-                Multilingual Content (Mandatory EN, HI, PA)
-              </h3>
-              <p className="text-[11px] text-[#6C757D]">
-                Official title and directive description in English, Hindi, and Punjabi
-              </p>
-            </div>
-
-            <div className="flex space-x-1 bg-[#F1F3F5] p-1 rounded-md border border-[#DFE3E8]">
-              <button
-                type="button"
-                onClick={() => setActiveLangTab('en')}
-                className={`px-3 py-1 text-xs rounded-md font-bold transition flex items-center space-x-1 ${
-                  activeLangTab === 'en' ? 'bg-[#181A1B] text-white shadow-xs' : 'text-[#495057] hover:text-[#181A1B]'
-                }`}
-              >
-                <span>English</span>
-                {title.en && <Check className="w-3 h-3 text-emerald-400" />}
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveLangTab('hi')}
-                className={`px-3 py-1 text-xs rounded-md font-bold transition flex items-center space-x-1 ${
-                  activeLangTab === 'hi' ? 'bg-[#181A1B] text-white shadow-xs' : 'text-[#495057] hover:text-[#181A1B]'
-                }`}
-              >
-                <span>हिन्दी</span>
-                {title.hi && <Check className="w-3 h-3 text-emerald-400" />}
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveLangTab('pa')}
-                className={`px-3 py-1 text-xs rounded-md font-bold transition flex items-center space-x-1 ${
-                  activeLangTab === 'pa' ? 'bg-[#181A1B] text-white shadow-xs' : 'text-[#495057] hover:text-[#181A1B]'
-                }`}
-              >
-                <span>ਪੰਜਾਬੀ</span>
-                {title.pa && <Check className="w-3 h-3 text-emerald-400" />}
-              </button>
-            </div>
+          <div className="border-b border-[#DFE3E8] pb-2">
+            <h3 className="text-xs font-bold text-[#181A1B] uppercase tracking-wider">
+              Order Content (English)
+            </h3>
+            <p className="text-[11px] text-[#6C757D]">
+              Official title and directive description in English
+            </p>
           </div>
 
           <div className="bg-[#F8F9FA] p-4 rounded-md border border-[#DFE3E8] space-y-3">
             <div>
               <label className="block text-[11px] font-bold text-[#181A1B] uppercase tracking-wider mb-1">
-                Order Title ({activeLangTab.toUpperCase()}) *
+                Order Title (English) *
               </label>
               <input
                 type="text"
                 required
-                value={title[activeLangTab]}
-                onChange={(e) => handleTitleChange(activeLangTab, e.target.value)}
-                placeholder="Enter translated title..."
+                value={title.en}
+                onChange={(e) => handleTitleChange('en', e.target.value)}
+                placeholder="Enter official order title in English..."
                 className="w-full p-2 rounded-md border border-[#DFE3E8] text-xs text-[#181A1B] font-semibold focus:ring-1 focus:ring-[#B84A00] focus:border-[#B84A00] focus:outline-none bg-white"
               />
             </div>
 
             <div>
               <label className="block text-[11px] font-bold text-[#181A1B] uppercase tracking-wider mb-1">
-                Order Description & Directive ({activeLangTab.toUpperCase()}) *
+                Order Description & Directive (English) *
               </label>
               <textarea
                 rows={4}
                 required
-                value={description[activeLangTab]}
-                onChange={(e) => handleDescriptionChange(activeLangTab, e.target.value)}
-                placeholder="Enter detailed directive and guidelines..."
+                value={description.en}
+                onChange={(e) => handleDescriptionChange('en', e.target.value)}
+                placeholder="Enter detailed directive and guidelines in English..."
                 className="w-full p-2 rounded-md border border-[#DFE3E8] text-xs text-[#181A1B] leading-relaxed focus:ring-1 focus:ring-[#B84A00] focus:border-[#B84A00] focus:outline-none bg-white font-normal"
               />
             </div>
